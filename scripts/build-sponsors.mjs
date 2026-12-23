@@ -2,7 +2,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { SvgComposer, defaultConfig, generateBadge } from 'sponsorkit'
 import sharp from 'sharp'
 import { hierarchy, pack } from 'd3-hierarchy'
-import { readSponsorData, escapeXml as esc } from './sponsor-data.mjs'
+import { readSponsorData, groupDonorRecords, escapeXml as esc } from './sponsor-data.mjs'
 
 const root = new URL('../',import.meta.url), out=new URL('sponsors/generated/',root)
 await mkdir(out,{recursive:true})
@@ -26,7 +26,7 @@ async function containedLogo(asset,w,h){
 }
 const config={...defaultConfig,width:960,imageFormat:'png',svgInlineCSS:`text {font-family:${font}}.sponsorkit-link{cursor:pointer}`}
 // The packed layout is the same D3 pack + SponsorKit badge/composer mechanism as the built-in circles renderer.
-// Tier controls logo scale only; every public donation record has equal weight. No inferred money.
+// Tier controls commercial size; community size reflects record count, not inferred money or identity.
 const entries=[]
 for(const g of groups){
  for(const it of g.items){
@@ -34,10 +34,13 @@ for(const g of groups){
   const wide=meta.width/meta.height>1.4
   const logo=await containedLogo(it.asset,wide?208:170,wide?112:170)
   const square=await sharp({create:{width:260,height:260,channels:3,background:'#ffffff'}}).composite([{input:logo,gravity:'centre'}]).png().toBuffer()
-  entries.push({id:'sponsor-'+entries.length,name:it.name,url:it.url,avatar:square,weight:g.tier.toLowerCase()==='platinum'?10:6,type:'Organization'})
+  entries.push({id:'sponsor-'+entries.length,name:it.name,url:it.url,avatar:square,weight:g.tier.toLowerCase()==='platinum'?4:3,type:'Organization'})
  }
 }
-for(const d of donors){entries.push({id:d.id,name:d.name,url:d.link,avatar:await avatar(d.handle),weight:1,type:'User'})}
+const donorGroups=groupDonorRecords(donors)
+for(const d of donorGroups){
+ entries.push({id:d.id,name:d.name,url:d.link,avatar:await avatar(d.handle),weight:d.count===1?1:Math.min(d.count*1.5,6),type:'User',records:d.records,count:d.count,sameDisplayName:d.sameDisplayName,names:d.names})
+}
 const b=new SvgComposer({...config,width:960})
 b.addSpan(20).addRaw(text(480,39,'Wot UI',30,'#17243a',700)).addRaw(text(480,65,'POWERED BY OUR COMMUNITY',12,'#52739d',600))
 const packed=pack().size([890,890]).padding(2.2)(hierarchy({children:entries}).sum(d=>d.weight||0).sort((a,b)=>b.value-a.value)).leaves()
@@ -52,12 +55,16 @@ for(const n of packed){
   const contents=`<circle cx="${cx}" cy="${cy}" r="${n.r}" fill="${bg}"/>`+text(cx,cy+n.r*.32,initial(e.name),n.r*.90,fg,600)
   badge=e.url?`<a id="${e.id}" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${contents}</a>`:`<g id="${e.id}">${contents}</g>`
  }
- b.addRaw(`<g><title>${esc(e.name)}</title>${badge}${e.type==='Organization'?`<circle cx="${cx}" cy="${cy}" r="${n.r-.8}" fill="none" stroke="#dce5ef" stroke-width="1.6" pointer-events="none"/>`:''}</g>`)
+ const label=e.count>1?`${e.names.join(' / ')} · ${e.count} 条${e.sameDisplayName?'同名公开':'公开'}捐赠记录${e.sameDisplayName?'（身份未核实）':''}`:e.name
+ const recordIds=e.records?` data-record-ids="${e.records.map(r=>r.id).join(' ')}"`:''
+ // Compact count badge makes repeated support visible without implying a donation amount.
+ const countBadge=e.count>1?`<circle cx="${cx+n.r*.51}" cy="${cy-n.r*.51}" r="${n.r*.26}" fill="#426fae" stroke="#ffffff" stroke-width="1.3"/>`+text(cx+n.r*.51,cy-n.r*.51+n.r*.10,String(e.count),n.r*.28,'#ffffff',700):''
+ b.addRaw(`<g${recordIds}><title>${esc(label)}</title>${badge}${countBadge}${e.type==='Organization'?`<circle cx="${cx}" cy="${cy}" r="${n.r-.8}" fill="none" stroke="#dce5ef" stroke-width="1.6" pointer-events="none"/>`:''}</g>`)
 
 }
-b.height=988;b.addRaw(text(480,1006,`${groups.reduce((sum,g)=>sum+g.items.length,0)} 家赞助伙伴 · ${donors.length} 条公开捐赠记录`,14,'#54647a')).addRaw(text(480,1030,'感谢每一份支持 · THANK YOU',11,'#8a99a9')).addSpan(60)
+b.height=988;b.addRaw(text(480,1006,`${groups.reduce((sum,g)=>sum+g.items.length,0)} 家赞助伙伴 · ${donors.length} 条公开捐赠记录`,14,'#54647a')).addRaw(text(480,1030,'同名仅按展示名称聚合 · 感谢每一份支持',11,'#8a99a9')).addSpan(60)
 b.body=`<rect width="960" height="${b.height}" rx="18" fill="#ffffff"/>`+b.body
 const svgB=b.generateSvg().replace(/[ \t]+$/gm,'')
 await writeFile(new URL('sponsors.svg',out),svgB)
 await writeFile(new URL('sponsors.png',out),await sharp(Buffer.from(svgB),{density:110}).flatten({background:'#ffffff'}).png().toBuffer())
-console.log(`Generated ${entries.length} sponsor and donation records as SVG and PNG.`)
+console.log(`Generated ${entries.length} circles for all ${donors.length} public donation records.`)

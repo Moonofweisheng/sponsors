@@ -56,3 +56,22 @@ export async function readSponsorData(root) {
   })
   return { groups, donors }
 }
+
+// Group repeated public account links; for records without links, group exact display names
+// for the visualization only. A same-name bucket is not evidence of a shared identity.
+export function groupDonorRecords(donors) {
+  const buckets = new Map()
+  for (const record of donors) {
+    const key = record.handle ? 'github:' + record.handle
+      : record.link ? 'link:' + record.link : 'display:' + record.name
+    if (!buckets.has(key)) buckets.set(key, [])
+    buckets.get(key).push(record)
+  }
+  return [...buckets.values()].map(records => ({
+    ...records[0],
+    records,
+    count: records.length,
+    names: [...new Set(records.map(record => record.name))],
+    sameDisplayName: !records[0].link && records.length > 1,
+  }))
+}
