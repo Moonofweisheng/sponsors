@@ -15,6 +15,8 @@
 
 ## 💖 赞助者感谢墙
 
+感谢每一位支持 Wot UI 开源开发的伙伴！
+
 <p align="center">
   <img src="./sponsors/generated/sponsors.png" alt="Wot UI 赞助者感谢墙" width="720" />
 </p>

@@ -38,10 +38,9 @@ for(const d of donorGroups){
  entries.push({id:d.id,name:d.name,url:d.link,avatar:await avatar(d.handle),weight:d.count===1?1:Math.min(d.count*1.5,6),type:'User',records:d.records,count:d.count,sameDisplayName:d.sameDisplayName,names:d.names})
 }
 const b=new SvgComposer({...config,width:960})
-b.addSpan(20).addRaw(text(480,39,'Wot UI',30,'#17243a',700)).addRaw(text(480,65,'POWERED BY OUR COMMUNITY',12,'#52739d',600))
 const packed=pack().size([890,890]).padding(2.2)(hierarchy({children:entries}).sum(d=>d.weight||0).sort((a,b)=>b.value-a.value)).leaves()
 for(const n of packed){
- const e=n.data, cx=n.x+35, cy=n.y+88
+ const e=n.data, cx=n.x+35, cy=n.y+35
  let badge
  if(e.type==='Organization'){
   badge=await generateBadge(cx-n.r,cy-n.r,{login:e.id,avatarUrl:'',name:e.name,avatarBuffer:e.avatar,linkUrl:esc(e.url),type:e.type},{boxWidth:n.r*2,boxHeight:n.r*2,avatar:{size:n.r*2},name:false},.5,'png',b.getNextCropId())
@@ -60,7 +59,7 @@ for(const n of packed){
  b.addRaw(`<g${recordIds}><title>${esc(label)}</title>${badge}${countBadge}${e.type==='Organization'?`<circle cx="${cx}" cy="${cy}" r="${n.r-.8}" fill="none" stroke="#dce5ef" stroke-width="1.6" pointer-events="none"/>`:''}</g>`)
 
 }
-b.height=988;b.addRaw(text(480,1006,`${groups.reduce((sum,g)=>sum+g.items.length,0)} 家赞助伙伴 · ${donors.length} 条公开捐赠记录`,14,'#54647a')).addRaw(text(480,1030,'头像下为昵称 · 完整记录见名单',11,'#8a99a9')).addSpan(60)
+b.height=960
 b.body=`<rect width="960" height="${b.height}" rx="18" fill="#ffffff"/>`+b.body
 const svgB=b.generateSvg().replace(/[ \t]+$/gm,'')
 await writeFile(new URL('sponsors.svg',out),svgB)

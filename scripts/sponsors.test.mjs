@@ -76,3 +76,9 @@ test('each community circle has a visible name and long names stay readable in t
   assert.ok(labelLines('非常非常非常长的昵称要保持两行',24).length<=2)
   assert.ok(labelLines('来自微信扫码的*人',24).map(l=>l.text).join('').includes('*人'))
 })
+
+test('wall is a square standalone visual without redundant headings or footer statistics',async()=>{
+  const svg=await readFile(new URL('sponsors/generated/sponsors.svg',root),'utf8')
+  assert.match(svg,/<svg[^>]*width="960"[^>]*height="960"/)
+  assert.doesNotMatch(svg,/POWERED BY OUR COMMUNITY|>Wot UI<|家赞助伙伴|头像下为昵称/)
+})
