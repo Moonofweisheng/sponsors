@@ -53,7 +53,7 @@
 - `sponsors/sponsor.json`：实际商业赞助数据（不会使用 `demo` 数据）。
 - `sponsors/wot-design-uni.json`：公开捐赠记录。
 - `sponsors/assets/sponsor/`：原始商业赞助图片，等比缩放，不裁切 Logo。
-- `sponsors/assets/donor/`：仅根据捐赠记录中明确提供的 GitHub 个人主页链接缓存公开头像；没有头像时使用昵称的可见首字。
+- `sponsors/assets/donor/`：仅根据捐赠记录中明确提供的 GitHub 个人主页链接缓存公开头像；没有头像时，按公开链接或展示名称确定性生成独立的几何小头像（不代表真人形象）。
 - `sponsors/generated/sponsors.svg` / `sponsors.png`：商业与社区赞助者聚合感谢墙；SVG 包含完整名称和已有公开链接。
 
 Node.js 24.11+；生成中文 PNG 时需安装 Noto Sans CJK SC 等中文字体。

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readSponsorData, groupDonorRecords, escapeXml, safeLink, githubHandle, sponsorAsset } from './sponsor-data.mjs'
+import { miniAvatar } from './identicon.mjs'
 import { access, readFile } from 'node:fs/promises'
 const root=new URL('../',import.meta.url)
 test('no inferred donor attributes, only explicit valid profile URLs',async()=>{
@@ -54,4 +55,12 @@ test('combined wall accounts for every original donation record exactly once',as
     const expected=d.count>1?`${d.names.join(' / ')} · ${d.count} 条${d.sameDisplayName?'同名公开':'公开'}捐赠记录${d.sameDisplayName?'（身份未核实）':''}`:d.name
     assert.ok(titles.includes(escapeXml(expected)))
   }
+})
+
+test('fallback mini-mascots are deterministic, distinct and self-contained',()=>{
+  const sample=miniAvatar('示例昵称',50,50,20)
+  assert.equal(sample,miniAvatar('示例昵称',50,50,20))
+  assert.notEqual(sample,miniAvatar('another profile',50,50,20))
+  assert.match(sample,/data-fallback-avatar="mini-mascot"/)
+  assert.doesNotMatch(sample,/<text|href=|https?:|<script/)
 })
