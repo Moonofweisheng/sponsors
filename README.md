@@ -13,6 +13,16 @@
 <p align="center">🤑 如果您有意愿捐赠我、成为我的友情链接或者想要赞助位宣传，可以在本仓库联系我</p>
 
 
+## 💖 赞助者感谢墙
+
+<p align="center">
+  <img src="./sponsors/generated/sponsors.png" alt="Wot UI 赞助者感谢墙" width="720" />
+</p>
+
+[查看可缩放 SVG 版本](./sponsors/generated/sponsors.svg)
+
+商业赞助按已有 Platinum、Gold 等级适度区分圆形大小，社区捐赠记录等权展示，不按金额排名，也不推断订阅状态。相同名称的多条记录保留，不擅自合并身份。
+
 ## 捐赠上榜
 如果是对 [Wot UI](https://wot-ui.cn) 的捐赠，可以在捐赠后发送邮件到 1780903673@qq.com 或者通过 Github、微信群等社交平台告知要展示的捐赠者名称、留言、链接 (链接可以是您的博客、Github、个人网站、公司产品等)，如果可以，请务必留下你的 Github 用户名。
 
@@ -35,3 +45,25 @@
 ## 🚀 赞助位
 
 如果您财大气粗，那么可以考虑赞助我们，发送邮件到 1780903673@qq.com 联系我，将会在显眼的位置展示您的信息。
+
+## 维护赞助者墙
+
+使用 [SponsorKit](https://github.com/antfu-collective/sponsorkit) 的 SVG Composer、头像 Badge 与 D3 circle packing 生成聚合感谢墙，同时保留现有官网 JSON 接口和资产路径：
+
+- `sponsors/sponsor.json`：实际商业赞助数据（不会使用 `demo` 数据）。
+- `sponsors/wot-design-uni.json`：公开捐赠记录。
+- `sponsors/assets/sponsor/`：原始商业赞助图片，等比缩放，不裁切 Logo。
+- `sponsors/assets/donor/`：仅根据捐赠记录中明确提供的 GitHub 个人主页链接缓存公开头像；没有头像时使用昵称的可见首字。
+- `sponsors/generated/sponsors.svg` / `sponsors.png`：商业与社区赞助者聚合感谢墙；SVG 包含完整名称和已有公开链接。
+
+Node.js 24.11+；生成中文 PNG 时需安装 Noto Sans CJK SC 等中文字体。
+
+```bash
+npm ci --ignore-scripts
+npm run build:sponsors
+npm test
+```
+
+如新增了公开 GitHub 主页，可选执行 `npm run refresh:avatars` 更新头像缓存后再生成。无 GitHub Token、爱发电 Token 或付费服务依赖；正常构建仅使用仓库现有数据和图片。不要提交 `.env`、付款信息或私有赞助记录。
+
+更新 JSON 或 Logo 后，同时提交生成的 SVG/PNG。GitHub Actions `Sponsor images` 在相关 PR 检查 SVG 与数据一致，并提供生成图片下载；也可手动执行工作流。工作流只读，不自动向 main 提交或部署。

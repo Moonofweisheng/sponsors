@@ -1,0 +1,40 @@
+name: Sponsor images
+on:
+  pull_request:
+    paths:
+      - 'sponsors/sponsor.json'
+      - 'sponsors/wot-design-uni.json'
+      - 'sponsors/assets/sponsor/**'
+      - 'sponsors/assets/donor/**'
+      - 'sponsors/generated/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/sponsor-images.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install Chinese fonts
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y fonts-noto-cjk
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:sponsors
+      - run: npm test
+      - name: Validate SVG matches source data
+        if: github.event_name == 'pull_request'
+        run: git diff --exit-code -- sponsors/generated/sponsors.svg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sponsor-images
+          path: sponsors/generated/
+          if-no-files-found: error
