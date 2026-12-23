@@ -1,0 +1,18 @@
+{
+  "name": "wot-ui-sponsors",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "build:sponsors": "node scripts/build-sponsors.mjs",
+    "test": "node --test scripts/sponsors.test.mjs",
+    "refresh:avatars": "node scripts/refresh-donor-avatars.mjs"
+  },
+  "devDependencies": {
+    "d3-hierarchy": "3.1.3",
+    "sharp": "0.35.5",
+    "sponsorkit": "19.0.0"
+  }
+}
