@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readSponsorData, groupDonorRecords, escapeXml, safeLink, githubHandle, sponsorAsset } from './sponsor-data.mjs'
+import { labelLines } from './wall-labels.mjs'
 import { miniAvatar } from './identicon.mjs'
 import { access, readFile } from 'node:fs/promises'
 const root=new URL('../',import.meta.url)
@@ -63,4 +64,15 @@ test('fallback mini-mascots are deterministic, distinct and self-contained',()=>
   assert.notEqual(sample,miniAvatar('another profile',50,50,20))
   assert.match(sample,/data-fallback-avatar="mini-mascot"/)
   assert.doesNotMatch(sample,/<text|href=|https?:|<script/)
+})
+
+test('each community circle has a visible name and long names stay readable in the directory',async()=>{
+  const {donors}=await readSponsorData(root)
+  const grouped=groupDonorRecords(donors)
+  const svg=await readFile(new URL('sponsors/generated/sponsors.svg',root),'utf8')
+  const directory=await readFile(new URL('sponsors/generated/donors.md',root),'utf8')
+  assert.equal((svg.match(/data-visible-name="true"/g)||[]).length,grouped.length)
+  assert.equal(directory.split('\n').filter(line=>line.startsWith('| ')).length,grouped.length+2)
+  assert.ok(labelLines('非常非常非常长的昵称要保持两行',24).length<=2)
+  assert.ok(labelLines('来自微信扫码的*人',24).map(l=>l.text).join('').includes('*人'))
 })

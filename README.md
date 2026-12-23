@@ -19,7 +19,7 @@
   <img src="./sponsors/generated/sponsors.png" alt="Wot UI 赞助者感谢墙" width="720" />
 </p>
 
-[查看可缩放 SVG 版本](./sponsors/generated/sponsors.svg)
+[查看可缩放 SVG 版本](./sponsors/generated/sponsors.svg) · [查看完整捐赠者名单](./sponsors/generated/donors.md)
 
 商业赞助按已有 Platinum、Gold 等级小幅区分圆形大小（权重 4 / 3）。社区单条记录权重 1，多次公开记录适度增大圆形并显示次数（权重上限 6）。同一公开账号链接分组；没有链接的同名记录仅按展示名称聚合，不代表身份相同。不同公开账号即使同名也独立展示。原始记录全部保留，不按金额排名或推断订阅状态。
 
@@ -54,7 +54,8 @@
 - `sponsors/wot-design-uni.json`：公开捐赠记录。
 - `sponsors/assets/sponsor/`：原始商业赞助图片，等比缩放，不裁切 Logo。
 - `sponsors/assets/donor/`：仅根据捐赠记录中明确提供的 GitHub 个人主页链接缓存公开头像；没有头像时，按公开链接或展示名称确定性生成独立的几何小头像（不代表真人形象）。
-- `sponsors/generated/sponsors.svg` / `sponsors.png`：商业与社区赞助者聚合感谢墙；SVG 包含完整名称和已有公开链接。
+- `sponsors/generated/sponsors.svg` / `sponsors.png`：商业与社区赞助者聚合感谢墙；每个社区圆内显示昵称，长昵称紧凑换行，扫码来源前缀仅在圆内省略；SVG 保留完整名称和已有公开链接。
+- `sponsors/generated/donors.md`：可读的完整公开展示名称与记录数。
 
 Node.js 24.11+；生成中文 PNG 时需安装 Noto Sans CJK SC 等中文字体。
 

@@ -32,7 +32,7 @@ jobs:
       - run: npm test
       - name: Validate SVG matches source data
         if: github.event_name == 'pull_request'
-        run: git diff --exit-code -- sponsors/generated/sponsors.svg
+        run: git diff --exit-code -- sponsors/generated/sponsors.svg sponsors/generated/donors.md
       - uses: actions/upload-artifact@v4
         with:
           name: sponsor-images
